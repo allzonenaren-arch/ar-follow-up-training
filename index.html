@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AR Follow-Up Training</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="live-bg" aria-hidden="true"><div class="layer"></div><div class="layer"></div></div>
+<header class="top">
+  <span class="brand">AR Follow-Up Training</span>
+  <nav aria-label="Sections">
+    <a href="#workflow">Workflow</a>
+    <a href="#denials">Denial codes</a>
+    <a href="#calls">Payer calls</a>
+    <a href="#quiz">Quiz</a>
+  </nav>
+  <button type="button" id="motion" aria-pressed="false">Pause background</button>
+</header>
+
+<main>
+<section class="hero">
+  <h1>Every unpaid claim has an age. The age decides your next move.</h1>
+  <p class="lead">Select an aging bucket to see what to do with claims in it. Payer rules differ, so always check your client’s SOP first.</p>
+  <div class="bar" role="tablist" aria-label="AR aging buckets" id="bar"></div>
+  <div class="bucket-panel" id="bucketPanel" role="tabpanel" aria-live="polite"></div>
+</section>
+
+<section id="workflow">
+  <h2>The follow-up workflow</h2>
+  <p>Work every account in the same order, so notes and next steps stay consistent.</p>
+  <ol class="steps">
+    <li><b>Pick the account.</b> Take it from your worklist, oldest and highest balance first unless your SOP says otherwise.</li>
+    <li><b>Review the account.</b> Read previous notes, the claim, payments, and any denial or remittance (ERA/EOB).</li>
+    <li><b>Check status online.</b> Use the payer portal or clearinghouse first. Call only if the portal can’t answer.</li>
+    <li><b>Call the payer.</b> Verify the patient, confirm claim receipt, and get the status and reason for any denial.</li>
+    <li><b>Take action.</b> Resubmit, send corrected claim, file an appeal, bill the patient, or route to another team.</li>
+    <li><b>Document.</b> Write a complete note with the call reference number.</li>
+    <li><b>Set the next follow-up date.</b> Never leave an account without one.</li>
+  </ol>
+</section>
+
+<section id="denials">
+  <h2>Denial code search</h2>
+  <p>Enter a denial code, with or without the CO or PR prefix (for example <b>CO-29</b>, <b>16</b>, or <b>197</b>), or a keyword such as <b>timely filing</b> or <b>authorization</b>. You get the reason, corrective action, preventive action, and a payer call template.</p>
+  <form class="searchline" id="denialForm">
+    <label for="search" class="sr">Enter denial code or keyword</label>
+    <input id="search" type="search" placeholder="Enter denial code or keyword" autocomplete="off">
+    <button class="go" type="submit">Search</button>
+  </form>
+  <div id="searchMessage" role="status" aria-live="polite"></div>
+  <article class="result" id="denialResult" aria-live="polite"></article>
+  <h3>Common denial codes</h3>
+  <p>Select a code to open its details.</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Code</th><th>What it means</th><th>First action</th></tr></thead>
+      <tbody id="denialRows"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="calls">
+  <h2>Payer calls</h2>
+  <div class="two">
+    <div>
+      <h3>Ask these every time</h3>
+      <ul>
+        <li>Did you receive the claim, and on what date?</li>
+        <li>What is the current status, and what is the processed date?</li>
+        <li>If paid: check or EFT number, date, and amount.</li>
+        <li>If denied: the denial reason and remark codes.</li>
+        <li>What is needed to reprocess or appeal, where to send it, and by when?</li>
+        <li>What is the call reference number?</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Note template</h3>
+      <pre id="note">DOS: 
+Claim #: 
+Billed amount: 
+Payer: 
+Spoke with: 
+Call ref #: 
+Status: 
+Denial code / reason: 
+Action taken: 
+Next follow-up: </pre>
+      <button id="copy" type="button">Copy template</button>
+      <span id="copied" role="status"></span>
+    </div>
+  </div>
+</section>
+
+<section id="quiz">
+  <h2>Check your understanding</h2>
+  <div id="quizBox"></div>
+</section>
+</main>
+<footer>Training reference only. It doesn’t replace client SOPs or payer policies. Never put real patient information in this site.</footer>
+<script src="data.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

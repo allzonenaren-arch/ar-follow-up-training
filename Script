@@ -1,0 +1,79 @@
+const buckets=[
+{id:"0-30",label:"0–30 days",note:"Just billed",w:3,c:"#1F8A70",fg:"#fff",
+ pts:["Confirm the clearinghouse accepted the claim and the payer acknowledged it.","Fix any rejections right away and resubmit.","Don’t call the payer yet. Most claims are still being processed."]},
+{id:"31-60",label:"31–60 days",note:"First follow-up",w:3,c:"#E3A400",fg:"#14232B",
+ pts:["Check claim status on the payer portal.","If there’s no status or no payment, call the payer.","Confirm receipt, processed date, and any denial reason."]},
+{id:"61-90",label:"61–90 days",note:"Escalate",w:3,c:"#D2571F",fg:"#fff",
+ pts:["Call the payer and request reprocessing, or file an appeal for denials.","Check how close the claim is to the payer’s timely filing and appeal deadlines.","Escalate to your team lead if the payer gives no clear answer."]},
+{id:"90+",label:"90+ days",note:"Highest priority",w:4,c:"#B3261E",fg:"#fff",
+ pts:["Work these first. Deadlines can end your right to payment.","Gather proof of timely filing and clinical records for appeals.","Get supervisor approval before any adjustment or write-off."]}];
+const bar=document.getElementById("bar"),panel=document.getElementById("bucketPanel");
+function pick(b){
+ bar.querySelectorAll("button").forEach(x=>x.setAttribute("aria-selected",x.dataset.id===b.id));
+ panel.style.setProperty("--c",b.c);
+ panel.innerHTML=`<h3>${b.label}: ${b.note}</h3><ul>${b.pts.map(p=>`<li>${p}</li>`).join("")}</ul>`;
+}
+buckets.forEach(b=>{
+ const el=document.createElement("button");
+ el.type="button";el.role="tab";el.dataset.id=b.id;
+ el.style.cssText=`--w:${b.w};--c:${b.c};--fg:${b.fg}`;
+ el.innerHTML=`${b.label}<span>${b.note}</span>`;
+ el.onclick=()=>pick(b);bar.appendChild(el);
+});
+pick(buckets[1]);
+
+const denials=[
+["CO-16","Claim lacks information or has a submission error","Find the missing item, correct the claim, and resubmit."],
+["CO-18","Duplicate claim or service","Check the original claim’s status. Don’t rebill if it’s paid or in process."],
+["CO-22","May be covered by another payer (coordination of benefits)","Verify primary and secondary coverage, update the account, and bill the right payer."],
+["CO-27","Expenses incurred after coverage ended","Verify eligibility dates and look for other coverage. Otherwise follow your SOP for patient billing."],
+["CO-29","Timely filing limit expired","Pull proof of timely filing and appeal with the clearinghouse acceptance report."],
+["CO-45","Charge exceeds the contracted fee schedule","Apply a contractual adjustment. Don’t bill the patient for the difference."],
+["CO-50","Not medically necessary","Review the payer’s medical policy and appeal with clinical documentation."],
+["CO-97","Payment is included in another service’s allowance","Check bundling and modifiers. Correct the claim only if coding supports it."],
+["CO-109","Not covered by this payer","Find the correct payer and rebill."],
+["CO-197","Precertification or authorization absent","Check for an authorization on file. Ask for retro-authorization or appeal."],
+["PR-1, PR-2, PR-3","Deductible, coinsurance, copay","This is patient responsibility. Transfer the balance to the patient."]];
+const rows=document.getElementById("denialRows");
+function draw(q=""){
+ q=q.toLowerCase();
+ const r=denials.filter(d=>d.join(" ").toLowerCase().includes(q));
+ rows.innerHTML=r.length?r.map(d=>`<tr><td>${d[0]}</td><td>${d[1]}</td><td>${d[2]}</td></tr>`).join(""):`<tr><td colspan="3">No codes match. Try a shorter search.</td></tr>`;
+}
+draw();document.getElementById("search").oninput=e=>draw(e.target.value);
+
+document.getElementById("copy").onclick=async()=>{
+ const m=document.getElementById("copied");
+ try{await navigator.clipboard.writeText(document.getElementById("note").textContent);m.textContent=" Copied";}
+ catch{m.textContent=" Copy failed. Select the text and copy it manually.";}
+};
+
+const quiz=[
+{q:"A claim was billed 25 days ago and shows no payer response. What do you do first?",
+ o:["Call the payer right away","Check the clearinghouse report and payer portal","Write off the balance","Rebill the claim"],a:1,
+ e:"At 25 days the claim is usually still processing. Confirm it was accepted and received before calling."},
+{q:"A remittance shows CO-45. What is the correct action?",
+ o:["Bill the patient the difference","Appeal the denial","Apply a contractual adjustment","Send a corrected claim"],a:2,
+ e:"CO-45 is the amount above the contracted rate. It’s adjusted off, not billed to the patient."},
+{q:"A claim is denied CO-29. What do you look for first?",
+ o:["Proof of timely filing","The patient’s phone number","A new authorization","The fee schedule"],a:0,
+ e:"Timely filing appeals depend on proof of the original submission, such as the clearinghouse acceptance report."},
+{q:"Which item must be in every call note?",
+ o:["The rep’s opinion of the claim","A call reference number and next follow-up date","The payer’s phone menu options","The patient’s address"],a:1,
+ e:"The reference number proves the call happened, and the follow-up date keeps the account moving."}];
+let i=0,score=0;const box=document.getElementById("quizBox");
+function show(){
+ if(i>=quiz.length){box.innerHTML=`<p><b>You scored ${score} out of ${quiz.length}.</b></p><button class="next" type="button" id="again">Try again</button>`;
+  document.getElementById("again").onclick=()=>{i=0;score=0;show();};return;}
+ const k=quiz[i];
+ box.innerHTML=`<p><b>Question ${i+1} of ${quiz.length}</b></p><p>${k.q}</p>`+
+  k.o.map((t,n)=>`<button class="opt" type="button" data-n="${n}">${t}</button>`).join("")+`<p class="fb" role="status"></p>`;
+ box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+  const n=+b.dataset.n;if(n===k.a)score++;
+  box.querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(+x.dataset.n===k.a)x.classList.add("right");});
+  if(n!==k.a)b.classList.add("wrong");
+  box.querySelector(".fb").innerHTML=(n===k.a?"Correct. ":"Not quite. ")+k.e+` <button class="next" type="button" id="nx">${i+1<quiz.length?"Next question":"See score"}</button>`;
+  document.getElementById("nx").onclick=()=>{i++;show();};
+ });
+}
+show();
